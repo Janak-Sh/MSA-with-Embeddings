@@ -1,0 +1,21 @@
+name: aries-rna
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.10
+  - numpy=2.2
+  - scipy
+  - pandas
+  - pyyaml
+  - numba=0.61
+  - biopython
+  - clustalo=1.2.4
+  - viennarna=2.7.2
+  - locarna=2.0.1
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      - torch==2.6.0+cu124
+      - transformers==5.2.0
+      - multimolecule==0.2.3
