@@ -1,0 +1,33 @@
+# One entry per foundation model. Adding a model = one entry here (plus an adapter class in
+# bench/models/ only if the generic Hugging Face adapter cannot load it).
+#   hf:             Hugging Face repo id
+#   loader:         multimolecule (MultiMolecule port: AutoModel after `import multimolecule`)
+#                   | remote (trust_remote_code=True; runs model code downloaded from the Hub)
+#   alphabet:       U or T. Sequences are converted to this alphabet before tokenising.
+#   revision:       (remote models) commit whose code was reviewed on 2026-11-11; only that code runs
+#   iupac_to_n:     map IUPAC ambiguity codes to N before tokenising (AIDO's tokenizer would merge
+#                   adjacent unknown letters into one token); output alignments keep the original letters
+#   layer_settings: "last k" hidden states to concatenate (agreed with user 2026-11-11)
+#   workers:        parallel worker processes sharing the single GPU (model copy each; bounded by GPU
+#                   memory). Similarity + DTW run on CPU (2 threads per worker), as in stock ARIES.
+#   max_nt:         longest input (nt, incl. ARIES N-padding) the model accepts; longer inputs are tiled
+#                   like stock ARIES PLMWrapper (tile max_nt, step max_nt*750/1022, averaged). Measured
+#                   2026-11-11: RNAErnie fails at 512, structRFM at 513, RNA-FM at 1023.
+#   embed_batch:    sequences per forward pass (default 64); smaller for large models, because all hidden
+#                   states are returned (AIDO: 33 x 2048 floats per token)
+#   n_states:       number of hidden states incl. the embedding layer (checked by bench.models.check);
+#                   the untuned ARIES default uses the last min(9, n_states)
+# The resolved commit hash of each model is recorded in results/exp01/run_manifest.json.
+rnafm:      {hf: multimolecule/rnafm,          loader: multimolecule, alphabet: U, layer_settings: [1, 3, 4, 5], workers: 24, n_states: 13, max_nt: 1022}
+utrlm:      {hf: multimolecule/utrlm-te_el,    loader: multimolecule, alphabet: U, layer_settings: [1, 2, 3],    workers: 24, n_states: 7, max_nt: 1022}
+splicebert: {hf: multimolecule/splicebert,     loader: multimolecule, alphabet: U, layer_settings: [1, 2, 3],    workers: 24, n_states: 7, max_nt: 1022}
+rnaernie:   {hf: multimolecule/rnaernie,       loader: multimolecule, alphabet: U, layer_settings: [1, 3, 4, 5], workers: 24, n_states: 13, max_nt: 511}
+rinalmo:    {hf: multimolecule/rinalmo-giga,   loader: multimolecule, alphabet: U, layer_settings: [1, 3, 4, 5], workers: 8, n_states: 34, max_nt: 1022, embed_batch: 16}
+structrfm:  {hf: Taykhoom/structRFM,           loader: remote,        alphabet: U, revision: 933cd85c5c740e9961d4f77353eb91bbf82b3c5c, layer_settings: [1, 3, 4, 5], workers: 24, n_states: 13, max_nt: 512}
+aido_rna:   {hf: Taykhoom/AIDO.RNA-1.6B,       loader: remote,        alphabet: T, revision: 42867d01525734e13518ca98fd1851679bac8f74, iupac_to_n: true, layer_settings: [1, 3, 4, 5], workers: 4, n_states: 33, max_nt: 1022, embed_batch: 8}
+# Added 2026-11-12 (user request): structure-aware variants
+# rnafm_ss NOT RUN: its backbone is bit-identical to rnafm (only the unused pooler changed during SS
+# fine-tuning), so ARIES results would equal RNA-FM's. Checked 2026-11-12.
+# rnafm_ss:   {hf: multimolecule/rnafm-ss,       loader: multimolecule, alphabet: U, layer_settings: [1, 3, 4, 5], workers: 24, n_states: 13, max_nt: 1022}
+ernierna:   {hf: multimolecule/ernierna,       loader: multimolecule, alphabet: U, layer_settings: [1, 3, 4, 5], workers: 24, n_states: 13, max_nt: 1022}
+rinalmo_ss: {hf: multimolecule/rinalmo-giga-ss, loader: multimolecule, alphabet: U, layer_settings: [1, 3, 4, 5], workers: 8, n_states: 34, max_nt: 1022, embed_batch: 16}
