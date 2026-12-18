@@ -1,9 +1,15 @@
-# ARIES-RNA
+# Embedding-based RNA Multiple Sequence Alignment
 
-RNA multiple sequence alignment with RNA language models, evaluated on BRAliBase 2.1 against mLocARNA.
+RNA multiple sequence alignment with RNA language-model embeddings, evaluated on BRAliBase 2.1 against mLocARNA.
 
-- **Experiment 1** runs the ARIES aligner (Singh Lab, MIT licence) with RNA language models in place of protein models.
-- **Experiment 2** is the proposed aligner. It uses RiNALMo embeddings, a pair-HMM, an RNAfold stem bonus, consistency and progressive MEA alignment.
+This work is inspired by ARIES [1], which aligns protein sequences using the similarity of protein language-model embeddings. We apply the same idea, embeddings for multiple sequence alignment, to RNA.
+
+- **Experiment 1** runs ARIES with RNA language models in place of protein models. The ARIES code is from Singh Lab, MIT licence; we added RNA support.
+- **Experiment 2** is our proposed aligner. It keeps the RNA embeddings (RiNALMo) and adds:
+  - a pair-HMM
+  - an RNAfold stem bonus
+  - consistency
+  - progressive MEA alignment
 
 ## Layout
 
@@ -63,3 +69,7 @@ python -m bench.exp02.final_stats all
 | ARIES + RiNALMo (Exp 1) | 0.888 | 0.784 | 0.696 |
 | mLocARNA | 0.896 | 0.802 | 0.744 |
 | **Proposed aligner (Exp 2)** | **0.910** | **0.834** | **0.767** |
+
+## Reference
+
+[1] M. Hoang, I. Armour-Garb and M. Singh. ARIES: Reciprocal-weighted Similarity of Language Model Embeddings for Multiple Sequence Alignment. RECOMB 2026. Code: https://github.com/Singh-Lab/ARIES
